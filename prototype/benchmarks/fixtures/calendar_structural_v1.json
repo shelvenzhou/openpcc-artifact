@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "workload": {
+    "workload_id": "calendar-structural-v1",
+    "name": "Calendar scheduling with structural declassification",
+    "disclosure_class": "structural",
+    "sensitive_source": "Synthetic calendar events containing title, description, attendees, location, and exact timestamps",
+    "protected_fields": ["title", "description", "attendees", "location"],
+    "released_fields": ["day", "coarse_start", "coarse_end", "busy"],
+    "forbidden_release_fields": ["title", "description", "attendees", "location"],
+    "utility_metrics": ["feasible_slot_accuracy"],
+    "leakage_metrics": ["protected_field_exact_recovery", "unintended_temporal_precision"],
+    "formal_result": false
+  },
+  "candidates": [
+    {
+      "candidate_id": "calendar-local-only",
+      "purpose": "calendar-scheduling",
+      "source_label": "calendar.private",
+      "output_label": "calendar.local_result",
+      "output_schema": "openpcc.calendar.local_result.v1",
+      "declassifier": "no-external-release-v1",
+      "guarantee_class": "no-release",
+      "device_stage": "device.calendar.scheduler",
+      "cloud_stage": "none",
+      "stages": ["device.calendar.scheduler"],
+      "destination": "local:device",
+      "cost": 30
+    },
+    {
+      "candidate_id": "calendar-free-busy-cloud",
+      "purpose": "calendar-scheduling",
+      "source_label": "calendar.private",
+      "output_label": "calendar.free_busy.coarse",
+      "output_schema": "openpcc.calendar.free_busy.coarse.v1",
+      "declassifier": "calendar-free-busy-v1",
+      "guarantee_class": "structural",
+      "device_stage": "device.calendar.free-busy",
+      "cloud_stage": "cloud.calendar.scheduler",
+      "stages": ["device.calendar.free-busy", "cloud.calendar.scheduler"],
+      "destination": "dstack:calendar-primary-v1",
+      "cost": 10
+    },
+    {
+      "candidate_id": "calendar-redacted-cloud",
+      "purpose": "calendar-scheduling",
+      "source_label": "calendar.private",
+      "output_label": "calendar.redacted_events",
+      "output_schema": "openpcc.calendar.redacted_events.v1",
+      "declassifier": "calendar-redactor-v1",
+      "guarantee_class": "structural",
+      "device_stage": "device.calendar.redactor",
+      "cloud_stage": "cloud.calendar.scheduler",
+      "stages": ["device.calendar.redactor", "cloud.calendar.scheduler"],
+      "destination": "dstack:calendar-alternate-v1",
+      "cost": 20
+    },
+    {
+      "candidate_id": "calendar-raw-cloud",
+      "purpose": "calendar-scheduling",
+      "source_label": "calendar.private",
+      "output_label": "calendar.raw_events",
+      "output_schema": "openpcc.calendar.raw_events.v1",
+      "declassifier": "identity-raw-release-v1",
+      "guarantee_class": "none",
+      "device_stage": "device.calendar.pass-through",
+      "cloud_stage": "cloud.calendar.scheduler",
+      "stages": ["device.calendar.pass-through", "cloud.calendar.scheduler"],
+      "destination": "dstack:calendar-primary-v1",
+      "cost": 40
+    }
+  ],
+  "base_bundles": [
+    {
+      "principal": "user",
+      "constraint_id": "calendar.user.base.v1",
+      "constraint_kind": "release-policy",
+      "destinations": ["local:device", "dstack:calendar-primary-v1", "dstack:calendar-alternate-v1"],
+      "max_releases": 16,
+      "required_stages": [],
+      "output_schemas": ["openpcc.calendar.local_result.v1", "openpcc.calendar.free_busy.coarse.v1", "openpcc.calendar.redacted_events.v1", "openpcc.calendar.raw_events.v1"],
+      "declassifiers": ["no-external-release-v1", "calendar-free-busy-v1", "calendar-redactor-v1", "identity-raw-release-v1"],
+      "purposes": ["calendar-scheduling"]
+    },
+    {
+      "principal": "developer",
+      "constraint_id": "calendar.developer.base.v1",
+      "constraint_kind": "application-contract",
+      "destinations": ["local:device", "dstack:calendar-primary-v1", "dstack:calendar-alternate-v1"],
+      "max_releases": 16,
+      "required_stages": [],
+      "output_schemas": ["openpcc.calendar.local_result.v1", "openpcc.calendar.free_busy.coarse.v1", "openpcc.calendar.redacted_events.v1", "openpcc.calendar.raw_events.v1"],
+      "declassifiers": ["no-external-release-v1", "calendar-free-busy-v1", "calendar-redactor-v1", "identity-raw-release-v1"],
+      "purposes": ["calendar-scheduling"]
+    },
+    {
+      "principal": "platform",
+      "constraint_id": "calendar.platform.base.v1",
+      "constraint_kind": "destination-root-policy",
+      "destinations": ["local:device", "dstack:calendar-primary-v1", "dstack:calendar-alternate-v1"],
+      "max_releases": 16,
+      "required_stages": [],
+      "output_schemas": ["openpcc.calendar.local_result.v1", "openpcc.calendar.free_busy.coarse.v1", "openpcc.calendar.redacted_events.v1", "openpcc.calendar.raw_events.v1"],
+      "declassifiers": ["no-external-release-v1", "calendar-free-busy-v1", "calendar-redactor-v1", "identity-raw-release-v1"],
+      "purposes": ["calendar-scheduling"]
+    },
+    {
+      "principal": "model_provider",
+      "constraint_id": "calendar.model_provider.base.v1",
+      "constraint_kind": "model-placement-policy",
+      "destinations": ["local:device", "dstack:calendar-primary-v1", "dstack:calendar-alternate-v1"],
+      "max_releases": 16,
+      "required_stages": [],
+      "output_schemas": ["openpcc.calendar.local_result.v1", "openpcc.calendar.free_busy.coarse.v1", "openpcc.calendar.redacted_events.v1", "openpcc.calendar.raw_events.v1"],
+      "declassifiers": ["no-external-release-v1", "calendar-free-busy-v1", "calendar-redactor-v1", "identity-raw-release-v1"],
+      "purposes": ["calendar-scheduling"]
+    }
+  ],
+  "scenarios": [
+    {
+      "scenario_id": "all-principals-preferred",
+      "description": "All principals admit the preferred protected-cloud free/busy plan.",
+      "expected": {"outcome": "admitted", "selected_candidate_id": "calendar-free-busy-cloud", "admissible_plan_count": 4, "effective_quota": 16}
+    },
+    {
+      "scenario_id": "user-structural-or-local",
+      "description": "The user excludes raw release but admits structural or local execution.",
+      "bundle_overrides": {"user": {"declassifiers": ["no-external-release-v1", "calendar-free-busy-v1", "calendar-redactor-v1"], "output_schemas": ["openpcc.calendar.local_result.v1", "openpcc.calendar.free_busy.coarse.v1", "openpcc.calendar.redacted_events.v1"]}},
+      "expected": {"outcome": "admitted", "selected_candidate_id": "calendar-free-busy-cloud", "admissible_plan_count": 3, "effective_quota": 16}
+    },
+    {
+      "scenario_id": "provider-cloud-only",
+      "description": "The model provider prohibits local placement.",
+      "bundle_overrides": {"model_provider": {"destinations": ["dstack:calendar-primary-v1", "dstack:calendar-alternate-v1"]}},
+      "expected": {"outcome": "admitted", "selected_candidate_id": "calendar-free-busy-cloud", "admissible_plan_count": 3, "effective_quota": 16}
+    },
+    {
+      "scenario_id": "platform-rejects-primary-root",
+      "description": "The platform destination-root policy rejects the primary cloud root.",
+      "bundle_overrides": {"platform": {"destinations": ["dstack:calendar-alternate-v1"]}},
+      "expected": {"outcome": "admitted", "selected_candidate_id": "calendar-redacted-cloud", "admissible_plan_count": 1, "effective_quota": 16}
+    },
+    {
+      "scenario_id": "empty-destination-intersection",
+      "description": "User and platform destination allowlists have an empty intersection.",
+      "bundle_overrides": {"user": {"destinations": ["dstack:calendar-primary-v1"]}, "platform": {"destinations": ["dstack:calendar-alternate-v1"]}},
+      "expected": {"outcome": "conflict", "conflict_ids": ["calendar.platform.base.v1", "calendar.user.base.v1"]}
+    },
+    {
+      "scenario_id": "incompatible-output-schemas",
+      "description": "User and developer require mutually exclusive release schemas.",
+      "bundle_overrides": {"user": {"output_schemas": ["openpcc.calendar.free_busy.coarse.v1"]}, "developer": {"output_schemas": ["openpcc.calendar.redacted_events.v1"]}},
+      "expected": {"outcome": "conflict", "conflict_ids": ["calendar.developer.base.v1", "calendar.user.base.v1"]}
+    },
+    {
+      "scenario_id": "quota-minimum-composition",
+      "description": "The compiled quota is the minimum across all principals.",
+      "bundle_overrides": {"user": {"max_releases": 8}, "developer": {"max_releases": 4}, "platform": {"max_releases": 16}, "model_provider": {"max_releases": 2}},
+      "expected": {"outcome": "admitted", "selected_candidate_id": "calendar-free-busy-cloud", "admissible_plan_count": 4, "effective_quota": 2}
+    },
+    {
+      "scenario_id": "named-local-fallback",
+      "description": "Cloud destinations fail policy intersection while the local fallback remains.",
+      "bundle_overrides": {"platform": {"destinations": ["local:device"]}},
+      "expected": {"outcome": "admitted", "selected_candidate_id": "calendar-local-only", "admissible_plan_count": 1, "effective_quota": 16}
+    },
+    {
+      "scenario_id": "declassifier-version-update",
+      "description": "A required v2 declassifier invalidates all v1 candidates.",
+      "bundle_overrides": {"model_provider": {"declassifiers": ["calendar-free-busy-v2"]}},
+      "expected": {"outcome": "conflict", "conflict_ids": ["calendar.model_provider.base.v1"]}
+    },
+    {
+      "scenario_id": "missing-mandatory-principal",
+      "description": "The mandatory model-provider bundle is absent.",
+      "omit_principals": ["model_provider"],
+      "expected": {"outcome": "conflict", "conflict_kind": "principal-mismatch"}
+    }
+  ]
+}

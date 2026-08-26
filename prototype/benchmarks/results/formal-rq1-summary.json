@@ -1,0 +1,141 @@
+{
+  "admitted_rows": 12,
+  "conflict_rows": 8,
+  "corpus_rows": 20,
+  "formal_result": true,
+  "oracle_matches": 20,
+  "scaling": [
+    {
+      "candidate_count": 1,
+      "median_ci95_ms": [
+        0.019708,
+        0.01975
+      ],
+      "median_ms": 0.01975,
+      "n": 1000,
+      "p95_ms": 0.045607999999999975,
+      "path": "admitted"
+    },
+    {
+      "candidate_count": 1,
+      "median_ci95_ms": [
+        0.003333,
+        0.003333
+      ],
+      "median_ms": 0.003333,
+      "n": 1000,
+      "p95_ms": 0.008041,
+      "path": "conflict"
+    },
+    {
+      "candidate_count": 4,
+      "median_ci95_ms": [
+        0.023458,
+        0.0235
+      ],
+      "median_ms": 0.023459,
+      "n": 1000,
+      "p95_ms": 0.04734549999999999,
+      "path": "admitted"
+    },
+    {
+      "candidate_count": 4,
+      "median_ci95_ms": [
+        0.011542,
+        0.011583
+      ],
+      "median_ms": 0.011542,
+      "n": 1000,
+      "p95_ms": 0.028883349999999995,
+      "path": "conflict"
+    },
+    {
+      "candidate_count": 16,
+      "median_ci95_ms": [
+        0.0389375,
+        0.0391455
+      ],
+      "median_ms": 0.039042,
+      "n": 1000,
+      "p95_ms": 0.11264584999999998,
+      "path": "admitted"
+    },
+    {
+      "candidate_count": 16,
+      "median_ci95_ms": [
+        0.020333,
+        0.020375
+      ],
+      "median_ms": 0.020375,
+      "n": 1000,
+      "p95_ms": 0.05130559999999999,
+      "path": "conflict"
+    },
+    {
+      "candidate_count": 64,
+      "median_ci95_ms": [
+        0.097417,
+        0.097667
+      ],
+      "median_ms": 0.097583,
+      "n": 1000,
+      "p95_ms": 0.23083715000000002,
+      "path": "admitted"
+    },
+    {
+      "candidate_count": 64,
+      "median_ci95_ms": [
+        0.055166,
+        0.05525
+      ],
+      "median_ms": 0.055208,
+      "n": 1000,
+      "p95_ms": 0.1003624999999999,
+      "path": "conflict"
+    },
+    {
+      "candidate_count": 256,
+      "median_ci95_ms": [
+        0.337,
+        0.33910450000000003
+      ],
+      "median_ms": 0.3379795,
+      "n": 1000,
+      "p95_ms": 0.68206285,
+      "path": "admitted"
+    },
+    {
+      "candidate_count": 256,
+      "median_ci95_ms": [
+        0.195125,
+        0.19575
+      ],
+      "median_ms": 0.1954165,
+      "n": 1000,
+      "p95_ms": 0.2566461499999999,
+      "path": "conflict"
+    },
+    {
+      "candidate_count": 1024,
+      "median_ci95_ms": [
+        1.300916,
+        1.3105004999999998
+      ],
+      "median_ms": 1.305396,
+      "n": 1000,
+      "p95_ms": 2.1588166499999994,
+      "path": "admitted"
+    },
+    {
+      "candidate_count": 1024,
+      "median_ci95_ms": [
+        0.744417,
+        0.7473335
+      ],
+      "median_ms": 0.745666,
+      "n": 1000,
+      "p95_ms": 0.9246434499999998,
+      "path": "conflict"
+    }
+  ]
+}

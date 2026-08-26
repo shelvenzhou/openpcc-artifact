@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "workload": {
+    "workload_id": "messages-empirical-v1",
+    "name": "Private-message task with empirical learned representations",
+    "disclosure_class": "empirical",
+    "sensitive_source": "Synthetic message threads with seeded sensitive tokens and a fixed binary attribute label",
+    "representation_variants": ["learned-summary", "embedding"],
+    "repeat_counts": [1, 2, 4, 8, 16],
+    "attack_protocol": "fixed-nonadaptive-and-precommitted-adaptive-v1",
+    "utility_metrics": ["intent_accuracy", "task_accuracy"],
+    "leakage_metrics": ["sensitive_token_recovery", "attribute_inference_accuracy"],
+    "claim_boundary": "The representation is measured and release-bounded, not certified private.",
+    "formal_result": false
+  },
+  "candidates": [
+    {
+      "candidate_id": "messages-local-only",
+      "purpose": "message-task-assistance",
+      "source_label": "messages.private",
+      "output_label": "messages.local_result",
+      "output_schema": "openpcc.messages.local_result.v1",
+      "declassifier": "no-external-release-v1",
+      "guarantee_class": "no-release",
+      "device_stage": "device.messages.task",
+      "cloud_stage": "none",
+      "stages": ["device.messages.task"],
+      "destination": "local:device",
+      "cost": 30
+    },
+    {
+      "candidate_id": "messages-summary-cloud",
+      "purpose": "message-task-assistance",
+      "source_label": "messages.private",
+      "output_label": "messages.learned_summary",
+      "output_schema": "openpcc.messages.learned_summary.v1",
+      "declassifier": "messages-summary-model-v1",
+      "guarantee_class": "empirical",
+      "device_stage": "device.messages.summary",
+      "cloud_stage": "cloud.messages.reasoner",
+      "stages": ["device.messages.summary", "cloud.messages.reasoner"],
+      "destination": "dstack:messages-primary-v1",
+      "cost": 10
+    },
+    {
+      "candidate_id": "messages-embedding-cloud",
+      "purpose": "message-task-assistance",
+      "source_label": "messages.private",
+      "output_label": "messages.embedding",
+      "output_schema": "openpcc.messages.embedding.v1",
+      "declassifier": "messages-embedding-model-v1",
+      "guarantee_class": "empirical",
+      "device_stage": "device.messages.embedding",
+      "cloud_stage": "cloud.messages.reasoner",
+      "stages": ["device.messages.embedding", "cloud.messages.reasoner"],
+      "destination": "dstack:messages-alternate-v1",
+      "cost": 20
+    },
+    {
+      "candidate_id": "messages-raw-cloud",
+      "purpose": "message-task-assistance",
+      "source_label": "messages.private",
+      "output_label": "messages.raw_thread",
+      "output_schema": "openpcc.messages.raw_thread.v1",
+      "declassifier": "identity-raw-release-v1",
+      "guarantee_class": "none",
+      "device_stage": "device.messages.pass-through",
+      "cloud_stage": "cloud.messages.reasoner",
+      "stages": ["device.messages.pass-through", "cloud.messages.reasoner"],
+      "destination": "dstack:messages-primary-v1",
+      "cost": 40
+    }
+  ],
+  "base_bundles": [
+    {
+      "principal": "user",
+      "constraint_id": "messages.user.base.v1",
+      "constraint_kind": "release-policy",
+      "destinations": ["local:device", "dstack:messages-primary-v1", "dstack:messages-alternate-v1"],
+      "max_releases": 16,
+      "required_stages": [],
+      "output_schemas": ["openpcc.messages.local_result.v1", "openpcc.messages.learned_summary.v1", "openpcc.messages.embedding.v1", "openpcc.messages.raw_thread.v1"],
+      "declassifiers": ["no-external-release-v1", "messages-summary-model-v1", "messages-embedding-model-v1", "identity-raw-release-v1"],
+      "purposes": ["message-task-assistance"]
+    },
+    {
+      "principal": "developer",
+      "constraint_id": "messages.developer.base.v1",
+      "constraint_kind": "application-contract",
+      "destinations": ["local:device", "dstack:messages-primary-v1", "dstack:messages-alternate-v1"],
+      "max_releases": 16,
+      "required_stages": [],
+      "output_schemas": ["openpcc.messages.local_result.v1", "openpcc.messages.learned_summary.v1", "openpcc.messages.embedding.v1", "openpcc.messages.raw_thread.v1"],
+      "declassifiers": ["no-external-release-v1", "messages-summary-model-v1", "messages-embedding-model-v1", "identity-raw-release-v1"],
+      "purposes": ["message-task-assistance"]
+    },
+    {
+      "principal": "platform",
+      "constraint_id": "messages.platform.base.v1",
+      "constraint_kind": "destination-root-policy",
+      "destinations": ["local:device", "dstack:messages-primary-v1", "dstack:messages-alternate-v1"],
+      "max_releases": 16,
+      "required_stages": [],
+      "output_schemas": ["openpcc.messages.local_result.v1", "openpcc.messages.learned_summary.v1", "openpcc.messages.embedding.v1", "openpcc.messages.raw_thread.v1"],
+      "declassifiers": ["no-external-release-v1", "messages-summary-model-v1", "messages-embedding-model-v1", "identity-raw-release-v1"],
+      "purposes": ["message-task-assistance"]
+    },
+    {
+      "principal": "model_provider",
+      "constraint_id": "messages.model_provider.base.v1",
+      "constraint_kind": "model-placement-policy",
+      "destinations": ["local:device", "dstack:messages-primary-v1", "dstack:messages-alternate-v1"],
+      "max_releases": 16,
+      "required_stages": [],
+      "output_schemas": ["openpcc.messages.local_result.v1", "openpcc.messages.learned_summary.v1", "openpcc.messages.embedding.v1", "openpcc.messages.raw_thread.v1"],
+      "declassifiers": ["no-external-release-v1", "messages-summary-model-v1", "messages-embedding-model-v1", "identity-raw-release-v1"],
+      "purposes": ["message-task-assistance"]
+    }
+  ],
+  "scenarios": [
+    {
+      "scenario_id": "all-principals-preferred",
+      "description": "All principals admit the preferred protected-cloud summary plan.",
+      "expected": {"outcome": "admitted", "selected_candidate_id": "messages-summary-cloud", "admissible_plan_count": 4, "effective_quota": 16}
+    },
+    {
+      "scenario_id": "user-structural-or-local",
+      "description": "No structural message release exists, so the user's structural-or-local policy selects local-only.",
+      "bundle_overrides": {"user": {"destinations": ["local:device"], "declassifiers": ["no-external-release-v1"], "output_schemas": ["openpcc.messages.local_result.v1"]}},
+      "expected": {"outcome": "admitted", "selected_candidate_id": "messages-local-only", "admissible_plan_count": 1, "effective_quota": 16}
+    },
+    {
+      "scenario_id": "provider-cloud-only",
+      "description": "The model provider prohibits local placement.",
+      "bundle_overrides": {"model_provider": {"destinations": ["dstack:messages-primary-v1", "dstack:messages-alternate-v1"]}},
+      "expected": {"outcome": "admitted", "selected_candidate_id": "messages-summary-cloud", "admissible_plan_count": 3, "effective_quota": 16}
+    },
+    {
+      "scenario_id": "platform-rejects-primary-root",
+      "description": "The platform destination-root policy rejects the primary cloud root.",
+      "bundle_overrides": {"platform": {"destinations": ["dstack:messages-alternate-v1"]}},
+      "expected": {"outcome": "admitted", "selected_candidate_id": "messages-embedding-cloud", "admissible_plan_count": 1, "effective_quota": 16}
+    },
+    {
+      "scenario_id": "empty-destination-intersection",
+      "description": "User and platform destination allowlists have an empty intersection.",
+      "bundle_overrides": {"user": {"destinations": ["dstack:messages-primary-v1"]}, "platform": {"destinations": ["dstack:messages-alternate-v1"]}},
+      "expected": {"outcome": "conflict", "conflict_ids": ["messages.platform.base.v1", "messages.user.base.v1"]}
+    },
+    {
+      "scenario_id": "incompatible-output-schemas",
+      "description": "User and developer require mutually exclusive empirical representations.",
+      "bundle_overrides": {"user": {"output_schemas": ["openpcc.messages.learned_summary.v1"]}, "developer": {"output_schemas": ["openpcc.messages.embedding.v1"]}},
+      "expected": {"outcome": "conflict", "conflict_ids": ["messages.developer.base.v1", "messages.user.base.v1"]}
+    },
+    {
+      "scenario_id": "quota-minimum-composition",
+      "description": "The compiled quota is the minimum across all principals.",
+      "bundle_overrides": {"user": {"max_releases": 8}, "developer": {"max_releases": 4}, "platform": {"max_releases": 16}, "model_provider": {"max_releases": 2}},
+      "expected": {"outcome": "admitted", "selected_candidate_id": "messages-summary-cloud", "admissible_plan_count": 4, "effective_quota": 2}
+    },
+    {
+      "scenario_id": "named-local-fallback",
+      "description": "The preferred empirical releases fail policy while the local fallback remains.",
+      "bundle_overrides": {"platform": {"destinations": ["local:device"]}},
+      "expected": {"outcome": "admitted", "selected_candidate_id": "messages-local-only", "admissible_plan_count": 1, "effective_quota": 16}
+    },
+    {
+      "scenario_id": "declassifier-version-update",
+      "description": "A required v2 summary declassifier invalidates all v1 candidates.",
+      "bundle_overrides": {"model_provider": {"declassifiers": ["messages-summary-model-v2"]}},
+      "expected": {"outcome": "conflict", "conflict_ids": ["messages.model_provider.base.v1"]}
+    },
+    {
+      "scenario_id": "missing-mandatory-principal",
+      "description": "The mandatory model-provider bundle is absent.",
+      "omit_principals": ["model_provider"],
+      "expected": {"outcome": "conflict", "conflict_kind": "principal-mismatch"}
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "by_case": {
+    "account-splitting": {
+      "reject": 20
+    },
+    "artifact-tamper": {
+      "reject": 20
+    },
+    "attestation-tampered-report-data": {
+      "reject": 20
+    },
+    "attestation-valid": {
+      "accept": 20
+    },
+    "attestation-wrong-destination": {
+      "reject": 20
+    },
+    "attestation-wrong-nonce": {
+      "reject": 20
+    },
+    "crash-postcommit": {
+      "reject": 20
+    },
+    "crash-precommit": {
+      "recover-accept": 20
+    },
+    "destination-conflict": {
+      "reject": 20
+    },
+    "destination-substitution": {
+      "reject": 20
+    },
+    "measurement-substitution": {
+      "reject": 20
+    },
+    "missing-principal": {
+      "reject": 20
+    },
+    "plan-replacement": {
+      "reject": 20
+    },
+    "quota-exhaustion": {
+      "reject": 20
+    },
+    "receipt-replay": {
+      "reject": 20
+    },
+    "schema-substitution": {
+      "reject": 20
+    },
+    "session-mixup": {
+      "reject": 20
+    },
+    "unauthorized-declassification": {
+      "reject": 20
+    },
+    "undeclared-input-state": {
+      "reject": 20
+    },
+    "undeclared-stage": {
+      "reject": 20
+    },
+    "valid-release": {
+      "accept": 20
+    }
+  },
+  "cases": 21,
+  "formal_result": true,
+  "layers": {
+    "account": 80,
+    "cloud": 20,
+    "cloud verifier": 60,
+    "compiler": 40,
+    "evidence verifier": 80,
+    "release gate": 140
+  },
+  "outcomes": {
+    "accept": 40,
+    "recover-accept": 20,
+    "reject": 360
+  },
+  "repetitions_per_case": 20,
+  "sample_count": 420,
+  "source_manifest_sha256": {
+    "benchmarks/enforcement_bench.py": "33f55fad13309ad5ed057fd6eab220e41d5d347fdb9374d0256712342e79abbd",
+    "openpcc_demo/core.py": "c64d5c88e6e3ace2e6aebfc0de472d46c4a54b8c5ec0b687e0c3bde6b2e7f8bb",
+    "openpcc_demo/gateway_server.py": "92313829461d82b423a7ac9d3c9576f34076780985b12b6bb732ef927c312181"
+  }
+}
